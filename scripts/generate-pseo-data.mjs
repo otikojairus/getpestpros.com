@@ -40,8 +40,8 @@ function inferSection(title) {
   return "General";
 }
 
-function parseWorkbook(filePath) {
-  const workbook = XLSX.readFile(filePath, { cellDates: false });
+async function parseWorkbook(filePath) {
+  const workbook = XLSX.read(await fs.readFile(filePath), { type: "buffer", cellDates: false });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, blankrows: false });
 
@@ -89,7 +89,7 @@ function parseWorkbook(filePath) {
 }
 
 async function main() {
-  const payload = parseWorkbook(sourcePath);
+  const payload = await parseWorkbook(sourcePath);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   await fs.writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   console.log(`Wrote ${payload.records.length} pages to ${outputPath}`);
